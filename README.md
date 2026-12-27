@@ -31,12 +31,9 @@ Dependencies are in `requirements.txt`, which is the source of truth for `pip-de
 2. Set up [flatpak-pip-generator](https://github.com/flatpak/flatpak-builder-tools/tree/master/pip) (on GNOME OS this can be done on the host, no toolbox needed):
     - Install dependency `pip3 install --user requirements-parser`
     - Refresh `flatpak-pip-generator.py` in the repo from upstream if needed.
-3. Run `python3 flatpak-pip-generator.py --runtime='org.gnome.Sdk//51' --requirements-file='requirements.txt' --output pypi-dependencies`
-4. Manual updates in generated pypi-dependencies.json:
-   - add onnxruntime by hand, as cp314-cp314 manylinux wheels for x86_64 and aarch64 (not cp314t), each with only-arches.
-   - piper-tts source tarball is unusable (no espeak-ng data), so replace it with the abi3 wheels the same way.
-   - re-add "cleanup": ["*"] to python3-meson-python and python3-scikit-build, since both are only needed during the build.
-5. Update the contents of pip-dependencies.json with the new dependencies and delete the temporary pypi-dependencies.json.
+3. Run `python3 flatpak-pip-generator.py --runtime='org.gnome.Sdk//51' --requirements-file='requirements.txt' --prefer-wheels=piper-tts,onnxruntime --output pypi-dependencies`
+   - `--prefer-wheels` picks the prebuilt manylinux wheels for x86_64 and aarch64 (the piper-tts source tarball is unusable, it lacks the espeak-ng data).
+4. Copy the result into `pip-dependencies.json`, re-add `"cleanup": ["*"]` to `python3-meson-python` (only needed during the build), and delete the temporary `pypi-dependencies.json`.
 
 ## Testing languages
 
